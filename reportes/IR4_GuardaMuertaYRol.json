@@ -7,7 +7,7 @@
     "transitions": 2,
     "activities": 1,
     "roles": 1,
-    "actors": 0,
+    "controllers": 0,
     "variables": 1,
     "reachableStates": 2,
     "usefulStates": 2,
@@ -27,7 +27,7 @@
       "severity": "WARNING",
       "phase": "reasoner",
       "element": "Auditar",
-      "message": "ningún actor tiene el rol Auditor, necesario para la actividad Auditar"
+      "message": "ningún controlador tiene el rol Auditor, necesario para la actividad Auditar"
     },
     {
       "code": "WF-UNREACHABLE",
@@ -52,7 +52,7 @@
     "pathsToFinals": {
       "Fin": ["T1"]
     },
-    "actorsByActivity": {
+    "controllersByActivity": {
       "Auditar": []
     }
   },

@@ -91,12 +91,12 @@
       <property role="xd" value="fLJekj5/0..n" />
       <ref role="xe" node="1Nh0jwP4PT" resolve="Role" />
     </node>
-    <node concept="x9" id="1faHt9nBnL" role="x3">
-      <property role="xa" value="2514821820973565857" />
-      <property role="xb" value="actors" />
+    <node concept="x9" id="1kK4ZPucU2" role="x3">
+      <property role="xa" value="52537641591893410" />
+      <property role="xb" value="controllers" />
       <property role="xc" value="fLJjDmT/aggregation" />
       <property role="xd" value="fLJekj5/0..n" />
-      <ref role="xe" node="1yv6EdUUkj" resolve="Actor" />
+      <ref role="xe" node="1SCpBQZjcF" resolve="Controller" />
     </node>
     <node concept="x9" id="1xLIzrnxdl" role="x3">
       <property role="xa" value="3059050193924877675" />
@@ -188,15 +188,15 @@
     <property role="x4" value="rol sistema" />
     <ref role="xh" node="1Nh0jwP4PT" resolve="Role" />
   </node>
-  <node concept="xf" id="1yv6EdUUkj">
-    <property role="x2" value="1575272884437960782" />
-    <property role="x8" value="Actor" />
-    <property role="x4" value="actor" />
+  <node concept="xf" id="1SCpBQZjcF">
+    <property role="x2" value="1410141316587073896" />
+    <property role="x8" value="Controller" />
+    <property role="x4" value="controlador" />
     <ref role="xh" to="i000:gw2VY9q" resolve="BaseConcept" />
-    <node concept="xj" id="1aA411fVXb" role="xi">
+    <node concept="xj" id="1BUpihnIu9" role="xi">
       <ref role="xk" to="i000:h0TrEE$" resolve="INamedConcept" />
     </node>
-    <node concept="xj" id="1pq8rbU35t" role="xi">
+    <node concept="xj" id="15p2Ofbe4L" role="xi">
       <ref role="xk" node="19kY7PVSC4" resolve="IWorkflowElement" />
     </node>
   </node>
@@ -208,11 +208,11 @@
     <node concept="xj" id="1f0IoHS0bT" role="xi">
       <ref role="xk" node="19kY7PVSC4" resolve="IWorkflowElement" />
     </node>
-    <node concept="x9" id="1h02Gz07lY" role="x3">
-      <property role="xa" value="3435594342687597196" />
-      <property role="xb" value="actor" />
+    <node concept="x9" id="1UixIVU2n8" role="x3">
+      <property role="xa" value="1189961038036479041" />
+      <property role="xb" value="controller" />
       <property role="xd" value="fLJekj4/1" />
-      <ref role="xe" node="1yv6EdUUkj" resolve="Actor" />
+      <ref role="xe" node="1SCpBQZjcF" resolve="Controller" />
     </node>
     <node concept="x9" id="1m9V0RJbCW" role="x3">
       <property role="xa" value="4297639191499006525" />
@@ -406,20 +406,20 @@
       <ref role="xe" node="1Sfmn6y1hW" resolve="State" />
     </node>
   </node>
-  <node concept="xf" id="1q9sv0efva">
-    <property role="x2" value="1810144407881132328" />
-    <property role="x8" value="ActorsCheck" />
-    <property role="x4" value="verificar actores" />
+  <node concept="xf" id="1VcoHm55rm">
+    <property role="x2" value="1841143871756216659" />
+    <property role="x8" value="ControllersCheck" />
+    <property role="x4" value="verificar controladores" />
     <ref role="xh" node="10vhWZC4p6" resolve="Check" />
-    <node concept="x9" id="1uNrA8stWm" role="x3">
-      <property role="xa" value="1944458948576600817" />
-      <property role="xb" value="actors" />
+    <node concept="x9" id="13qeESgNrH" role="x3">
+      <property role="xa" value="2392972293819260910" />
+      <property role="xb" value="controllers" />
       <property role="xc" value="fLJjDmT/aggregation" />
       <property role="xd" value="fLJekj5/0..n" />
-      <ref role="xe" node="1FCiA1gU7h" resolve="ActorRef" />
+      <ref role="xe" node="1t34SJfgLC" resolve="ControllerRef" />
     </node>
-    <node concept="x9" id="1P5fYFbZq6" role="x3">
-      <property role="xa" value="2003057994849096830" />
+    <node concept="x9" id="10SOMC0RIR" role="x3">
+      <property role="xa" value="3874432702624479826" />
       <property role="xb" value="activity" />
       <property role="xd" value="fLJekj4/1" />
       <ref role="xe" node="18FfuHlCWV" resolve="Activity" />
@@ -448,15 +448,15 @@
       <ref role="xe" node="1VZt5lKImX" resolve="Transition" />
     </node>
   </node>
-  <node concept="xf" id="1FCiA1gU7h">
-    <property role="x2" value="3945133872824800573" />
-    <property role="x8" value="ActorRef" />
+  <node concept="xf" id="1t34SJfgLC">
+    <property role="x2" value="3671746576332973692" />
+    <property role="x8" value="ControllerRef" />
     <ref role="xh" to="i000:gw2VY9q" resolve="BaseConcept" />
-    <node concept="x9" id="125TVJz878" role="x3">
-      <property role="xa" value="2607128528215628765" />
-      <property role="xb" value="actor" />
+    <node concept="x9" id="16ZT642s9P" role="x3">
+      <property role="xa" value="2902604778147892680" />
+      <property role="xb" value="controller" />
       <property role="xd" value="fLJekj4/1" />
-      <ref role="xe" node="1yv6EdUUkj" resolve="Actor" />
+      <ref role="xe" node="1SCpBQZjcF" resolve="Controller" />
     </node>
   </node>
   <node concept="xf" id="1HqAvmLVFs">

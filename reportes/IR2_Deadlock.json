@@ -7,7 +7,7 @@
     "transitions": 3,
     "activities": 0,
     "roles": 0,
-    "actors": 0,
+    "controllers": 0,
     "variables": 0,
     "reachableStates": 4,
     "usefulStates": 3,
@@ -38,7 +38,7 @@
     "pathsToFinals": {
       "Fin": ["T1", "T2"]
     },
-    "actorsByActivity": {}
+    "controllersByActivity": {}
   },
   "checks": [],
   "simulation": {

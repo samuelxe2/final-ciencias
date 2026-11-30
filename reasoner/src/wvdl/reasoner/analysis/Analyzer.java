@@ -53,8 +53,8 @@ public final class Analyzer {
     public final Set<Transition> deadTransitions = new LinkedHashSet<>();
     /** Ruta más corta (BFS) desde s₀ hasta cada estado final alcanzable. */
     public final Map<State, List<Transition>> pathsToFinals = new LinkedHashMap<>();
-    /** Actores habilitados por actividad (inferencia por asignaciones de rol). */
-    public final Map<Activity, List<WfModel.Actor>> actorsByActivity = new LinkedHashMap<>();
+    /** Controladores habilitados por actividad (inferencia por asignaciones de rol). */
+    public final Map<Activity, List<WfModel.Controller>> controllersByActivity = new LinkedHashMap<>();
     public Simulator.Trace simulation;
     public final List<CheckResult> checkResults = new ArrayList<>();
 
@@ -106,24 +106,22 @@ public final class Analyzer {
     // I3: nombres únicos por espacio de nombres
     unique(m.states, out);
     unique(m.roles, out);
-    unique(m.actors, out);
+    unique(m.controllers, out);
     unique(m.activities, out);
     unique(m.variables, out);
     unique(m.transitions, out);
     // asignaciones duplicadas
     Set<String> seen = new HashSet<>();
     for (WfModel.Assignment a : m.assignments) {
-      if (a.actor == null || a.role == null) continue;
-      if (!seen.add(a.actor.name + "\u0000" + a.role.name))
-        out.add(new Finding("WF-DUPLICATE-ASSIGNMENT", Severity.WARNING, a.name, a.origin, "el actor " + a.actor.name + " ya tiene asignado el rol " + a.role.name, false));
+      if (a.controller == null || a.role == null) continue;
+      if (!seen.add(a.controller.name + "\u0000" + a.role.name))
+        out.add(new Finding("WF-DUPLICATE-ASSIGNMENT", Severity.WARNING, a.name, a.origin, "el controlador " + a.controller.name + " ya tiene asignado el rol " + a.role.name, false));
     }
-    // referencias fuera de alcance (scoping): apuntan a elementos de otro workflow
+    // problemas de la traducción: referencias fuera de alcance o de tipo incorrecto, literales inválidos
     Set<Object> foreignOrigins = new HashSet<>();
-    for (int i = 0; i < m.foreignRefs.size(); i++) {
-      String[] fr = m.foreignRefs.get(i);
-      Object origin = m.foreignRefOrigins.get(i);
-      foreignOrigins.add(origin);
-      out.add(new Finding("WF-OUT-OF-SCOPE", Severity.ERROR, fr[0], origin, fr[0] + " referencia a '" + fr[1] + "', que no está declarado en el workflow " + m.name + " (fuera de alcance)", false));
+    for (WfModel.InputProblem p : m.inputProblems) {
+      if (p.origin != null) foreignOrigins.add(p.origin);
+      out.add(new Finding(p.code, Severity.ERROR, p.element, p.origin, p.message, false));
     }
     // transiciones: completas y finales absorbentes
     for (Transition t : m.transitions) {
@@ -174,6 +172,10 @@ public final class Analyzer {
             "la guarda de " + t.name + " es insatisfacible (" + t.guard + "); la transición nunca se habilita", true));
         continue;
       }
+      if (sat == GuardSolver.Result.UNKNOWN) // se asume habilitable (conservador), pero se avisa
+        out.add(new Finding("WF-GUARD-UNKNOWN", Severity.WARNING, t.name, t.guardOrigin != null ? t.guardOrigin : t.origin,
+            "no se pudo decidir si la guarda de " + t.name + " es satisfacible (más de " + GuardSolver.MAX_VALUATIONS
+                + " valuaciones); se asume que puede habilitarse", true));
       post.get(t.source).add(t);
       pre.get(t.target).add(t);
     }
@@ -236,15 +238,15 @@ public final class Analyzer {
       r.pathsToFinals.put(s, path);
     }
 
-    // Inferencia de actores habilitados y roles sin actor
+    // Inferencia de controladores habilitados y roles sin controlador
     Set<Activity> live = new LinkedHashSet<>();
     for (Transition t : m.transitions) if (t.activity != null && r.reachable.contains(t.source) && !r.deadTransitions.contains(t)) live.add(t.activity);
     for (Activity a : m.activities) {
-      List<WfModel.Actor> actors = new ArrayList<>();
-      for (WfModel.Assignment as : m.assignments) if (as.role == a.role && as.actor != null && !actors.contains(as.actor)) actors.add(as.actor);
-      r.actorsByActivity.put(a, actors);
-      if (live.contains(a) && a.role != null && actors.isEmpty())
-        out.add(new Finding("WF-UNASSIGNED-ROLE", Severity.WARNING, a.name, a.origin, "ningún actor tiene el rol " + a.role.name + ", necesario para la actividad " + a.name, true));
+      List<WfModel.Controller> controllers = new ArrayList<>();
+      for (WfModel.Assignment as : m.assignments) if (as.role == a.role && as.controller != null && !controllers.contains(as.controller)) controllers.add(as.controller);
+      r.controllersByActivity.put(a, controllers);
+      if (live.contains(a) && a.role != null && controllers.isEmpty())
+        out.add(new Finding("WF-UNASSIGNED-ROLE", Severity.WARNING, a.name, a.origin, "ningún controlador tiene el rol " + a.role.name + ", necesario para la actividad " + a.name, true));
     }
 
     r.simulation = Simulator.run(m, r.initial, Simulator.DEFAULT_MAX_STEPS);
@@ -268,10 +270,10 @@ public final class Analyzer {
           inferred = p == null ? "sin ruta" : "ruta más corta " + transitionNames(p);
           break;
         }
-        case ACTORS: {
-          List<WfModel.Actor> got = c.activity == null ? List.of() : r.actorsByActivity.getOrDefault(c.activity, List.of());
-          pass = c.activity != null && new HashSet<>(got).equals(new HashSet<>(c.actors)) && !c.actors.contains(null);
-          inferred = "actores inferidos " + names(got);
+        case CONTROLLERS: {
+          List<WfModel.Controller> got = c.activity == null ? List.of() : r.controllersByActivity.getOrDefault(c.activity, List.of());
+          pass = c.activity != null && new HashSet<>(got).equals(new HashSet<>(c.controllers)) && !c.controllers.contains(null);
+          inferred = "controladores inferidos " + names(got);
           break;
         }
         default:

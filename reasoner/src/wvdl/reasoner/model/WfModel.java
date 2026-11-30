@@ -39,17 +39,17 @@ public final class WfModel {
     public String kindLabel() { return "rol"; }
   }
 
-  public static final class Actor extends Element {
-    public Actor(String name, Object origin) { super(name, origin); }
-    public String kindLabel() { return "actor"; }
+  public static final class Controller extends Element {
+    public Controller(String name, Object origin) { super(name, origin); }
+    public String kindLabel() { return "controlador"; }
   }
 
   public static final class Assignment extends Element {
-    public final Actor actor; // may be null when unresolved
+    public final Controller controller; // may be null when unresolved
     public final Role role;
-    public Assignment(Actor actor, Role role, Object origin) {
-      super((actor == null ? "?" : actor.name) + "->" + (role == null ? "?" : role.name), origin);
-      this.actor = actor; this.role = role;
+    public Assignment(Controller controller, Role role, Object origin) {
+      super((controller == null ? "?" : controller.name) + "->" + (role == null ? "?" : role.name), origin);
+      this.controller = controller; this.role = role;
     }
     public String kindLabel() { return "asignacion"; }
   }
@@ -83,12 +83,12 @@ public final class WfModel {
 
   /** Propiedad declarada por el usuario que el razonador debe confirmar. */
   public static final class Check extends Element {
-    public enum Kind { REACHABLE, SOUND, PATH, ACTORS, SIMULATION }
+    public enum Kind { REACHABLE, SOUND, PATH, CONTROLLERS, SIMULATION }
     public final Kind kind;
     public final State state;          // REACHABLE, PATH, SIMULATION
-    public final Activity activity;    // ACTORS
+    public final Activity activity;    // CONTROLLERS
     public final List<Transition> steps = new ArrayList<>(); // PATH
-    public final List<Actor> actors = new ArrayList<>();     // ACTORS
+    public final List<Controller> controllers = new ArrayList<>();     // CONTROLLERS
     public Check(Kind kind, State state, Activity activity, Object origin) {
       super(kind.name().toLowerCase(), origin);
       this.kind = kind; this.state = state; this.activity = activity;
@@ -99,7 +99,7 @@ public final class WfModel {
         case REACHABLE: return "alcanzable " + (state == null ? "?" : state.name);
         case SOUND: return "sound";
         case PATH: { StringBuilder b = new StringBuilder(); for (Transition t : steps) b.append(b.length() == 0 ? "" : ",").append(t == null ? "?" : t.name); return "ruta hacia " + (state == null ? "?" : state.name) + " = " + b; }
-        case ACTORS: { StringBuilder b = new StringBuilder(); for (Actor a : actors) b.append(b.length() == 0 ? "" : ",").append(a == null ? "?" : a.name); return "actores de " + (activity == null ? "?" : activity.name) + " = " + b; }
+        case CONTROLLERS: { StringBuilder b = new StringBuilder(); for (Controller a : controllers) b.append(b.length() == 0 ? "" : ",").append(a == null ? "?" : a.name); return "controladores de " + (activity == null ? "?" : activity.name) + " = " + b; }
         default: return "simulacion termina en " + (state == null ? "?" : state.name);
       }
     }
@@ -110,25 +110,47 @@ public final class WfModel {
   public final List<Check> checks = new ArrayList<>();
   public final List<State> states = new ArrayList<>();
   public final List<Role> roles = new ArrayList<>();
-  public final List<Actor> actors = new ArrayList<>();
+  public final List<Controller> controllers = new ArrayList<>();
   public final List<Assignment> assignments = new ArrayList<>();
   public final List<Activity> activities = new ArrayList<>();
   public final List<Variable> variables = new ArrayList<>();
   public final List<Transition> transitions = new ArrayList<>();
-  /** Referencias a elementos de OTRO workflow (fuera de alcance): {origen, elemento, destino}. */
-  public final List<String[]> foreignRefs = new ArrayList<>();
-  public final List<Object> foreignRefOrigins = new ArrayList<>();
+  /**
+   * Problemas detectados al traducir el AST (antes del análisis): referencias
+   * fuera de alcance o a un elemento de tipo incorrecto, literales inválidos…
+   * Todos son errores estáticos.
+   */
+  public static final class InputProblem {
+    public final String code, element, message;
+    public final Object origin;
+    public InputProblem(String code, Object origin, String element, String message) {
+      this.code = code; this.origin = origin; this.element = element == null ? "" : element; this.message = message;
+    }
+  }
+  public final List<InputProblem> inputProblems = new ArrayList<>();
 
+  public void addProblem(String code, Object origin, String element, String message) {
+    inputProblems.add(new InputProblem(code, origin, element, message));
+  }
+
+  /** Referencia a un elemento de OTRO workflow (fuera de alcance). */
   public void addForeignRef(Object origin, String element, String target) {
-    foreignRefs.add(new String[]{element, target});
-    foreignRefOrigins.add(origin);
+    addProblem("WF-OUT-OF-SCOPE", origin, element, element + " referencia a '" + target + "', que no está declarado en el workflow " + name + " (fuera de alcance)");
   }
 
   public WfModel(String name, Object origin) { this.name = name == null ? "" : name; this.origin = origin; }
 
+  /**
+   * Primer nombre libre prefix+i con i ≥ start (evita duplicar, p. ej., T3 tras borrar T2).
+   * Se prueban a lo sumo |used| + 1 candidatos, así que siempre termina.
+   */
+  public static String freeName(String prefix, int start, java.util.Set<String> used) {
+    for (int i = Math.max(1, start); ; i++) if (!used.contains(prefix + i)) return prefix + i;
+  }
+
   public State state(String n) { for (State s : states) if (s.name.equals(n)) return s; return null; }
   public Role role(String n) { for (Role r : roles) if (r.name.equals(n)) return r; return null; }
-  public Actor actor(String n) { for (Actor a : actors) if (a.name.equals(n)) return a; return null; }
+  public Controller controller(String n) { for (Controller a : controllers) if (a.name.equals(n)) return a; return null; }
   public Activity activity(String n) { for (Activity a : activities) if (a.name.equals(n)) return a; return null; }
   public Variable variable(String n) { for (Variable v : variables) if (v.name.equals(n)) return v; return null; }
 }

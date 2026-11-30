@@ -12,6 +12,17 @@ const args = process.argv.slice(2);
 const iMps = args.indexOf('--mps');
 const MPS = iMps >= 0 ? args.splice(iMps, 2)[1] : (process.env.MPS_HOME || 'C:/Program Files/JetBrains/MPS 2026.2');
 const fwd = p => p.split(path.sep).join('/');
+const { sourceHash, HASH_FILE, checkMps } = require('./source-hash');
+checkMps(MPS);
+
+// El JAR del razonador está versionado: si reasoner/src cambió desde que se compiló, se recompila
+// (y se corren sus pruebas) antes de generar, para que MPS nunca use un razonador viejo.
+const stored = fs.existsSync(HASH_FILE) ? fs.readFileSync(HASH_FILE, 'utf8').trim() : '';
+if (stored !== sourceHash()) {
+  console.log('wvdl-reasoner.jar desactualizado respecto de reasoner/src: recompilando...');
+  const b = spawnSync(process.execPath, [path.join(__dirname, 'build-reasoner.js'), '--mps', MPS], { stdio: 'inherit' });
+  if (b.status !== 0) { console.error('La compilación o las pruebas del razonador fallaron; no se genera.'); process.exit(b.status || 1); }
+}
 
 const all = {
   reasoner: 'solutions/wvdl.reasoner/wvdl.reasoner.msd',
@@ -64,5 +75,10 @@ const copyJson = d => fs.existsSync(d) && fs.readdirSync(d, { withFileTypes: tru
   if (e.isDirectory()) copyJson(p);
   else if (e.name.endsWith('.json')) { fs.mkdirSync(out, { recursive: true }); fs.copyFileSync(p, path.join(out, e.name)); }
 });
-if (r.status === 0) { copyJson(gen); console.log('reportes JSON copiados a reportes/'); }
+if (r.status === 0) {
+  // se borran los reportes previos: un workflow renombrado o eliminado no debe dejar un JSON viejo
+  if (fs.existsSync(out)) for (const n of fs.readdirSync(out)) if (n.endsWith('.json')) fs.rmSync(path.join(out, n));
+  copyJson(gen);
+  console.log('reportes JSON copiados a reportes/');
+}
 process.exit(r.status === null ? 1 : r.status);

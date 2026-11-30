@@ -7,7 +7,7 @@
     "transitions": 3,
     "activities": 1,
     "roles": 1,
-    "actors": 1,
+    "controllers": 1,
     "variables": 1,
     "reachableStates": 4,
     "usefulStates": 4,
@@ -31,7 +31,7 @@
       "Aprobado": ["T1", "T2"],
       "Rechazado": ["T1", "T3"]
     },
-    "actorsByActivity": {
+    "controllersByActivity": {
       "Validar": ["Luis"]
     }
   },

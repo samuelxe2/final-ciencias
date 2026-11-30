@@ -28,7 +28,7 @@ public final class JsonReport {
     j.key("transitions").num(m.transitions.size());
     j.key("activities").num(m.activities.size());
     j.key("roles").num(m.roles.size());
-    j.key("actors").num(m.actors.size());
+    j.key("controllers").num(m.controllers.size());
     j.key("variables").num(m.variables.size());
     if (r.staticallyValid) {
       j.key("reachableStates").num(r.reachable.size());
@@ -78,10 +78,10 @@ public final class JsonReport {
         j.key(e.getKey().name).strs(ts);
       }
       j.close('}');
-      j.key("actorsByActivity").open('{');
-      List<Map.Entry<WfModel.Activity, List<WfModel.Actor>>> acts = new ArrayList<>(r.actorsByActivity.entrySet());
+      j.key("controllersByActivity").open('{');
+      List<Map.Entry<WfModel.Activity, List<WfModel.Controller>>> acts = new ArrayList<>(r.controllersByActivity.entrySet());
       acts.sort(Comparator.comparing(e -> e.getKey().name));
-      for (Map.Entry<WfModel.Activity, List<WfModel.Actor>> e : acts) j.key(e.getKey().name).strs(names(e.getValue()));
+      for (Map.Entry<WfModel.Activity, List<WfModel.Controller>> e : acts) j.key(e.getKey().name).strs(names(e.getValue()));
       j.close('}');
       j.close('}');
 
@@ -118,6 +118,17 @@ public final class JsonReport {
       j.key("outcome").str(tr.outcome.name());
       j.close('}');
     }
+    j.close('}');
+    return j.toString() + "\n";
+  }
+
+  /** Reporte mínimo cuando el razonador falló internamente (status INTERNAL_ERROR). */
+  public static String renderFailure(String workflow, String message) {
+    J j = new J();
+    j.open('{');
+    j.key("workflow").str(workflow == null ? "" : workflow);
+    j.key("status").str("INTERNAL_ERROR");
+    j.key("error").str(message == null ? "" : message);
     j.close('}');
     return j.toString() + "\n";
   }

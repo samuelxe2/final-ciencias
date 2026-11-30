@@ -21,7 +21,7 @@ const D = {
 
   // ---- dominio
   Workflow: { root: true, alias: 'workflow', impl: ['core:INamedConcept', 'core:ScopeProvider'],
-    children: [['states', 'State', '1..n'], ['roles', 'Role', '0..n'], ['actors', 'Actor', '0..n'], ['assignments', 'Assignment', '0..n'],
+    children: [['states', 'State', '1..n'], ['roles', 'Role', '0..n'], ['controllers', 'Controller', '0..n'], ['assignments', 'Assignment', '0..n'],
       ['variables', 'Variable', '0..n'], ['activities', 'Activity', '0..n'], ['transitions', 'Transition', '0..n'], ['checks', 'Check', '0..n']] },
   State: { abstract: true, impl: ['core:INamedConcept', 'IWorkflowElement'] },
   InitialState: { ext: 'State', alias: 'inicial' },
@@ -30,8 +30,8 @@ const D = {
   Role: { abstract: true, impl: ['core:INamedConcept', 'IWorkflowElement'] },
   HumanRole: { ext: 'Role', alias: 'rol humano' },
   SystemRole: { ext: 'Role', alias: 'rol sistema' },
-  Actor: { alias: 'actor', impl: ['core:INamedConcept', 'IWorkflowElement'] },
-  Assignment: { alias: 'asignacion', impl: ['IWorkflowElement'], refs: [['actor', 'Actor', '1'], ['role', 'Role', '1']] },
+  Controller: { alias: 'controlador', impl: ['core:INamedConcept', 'IWorkflowElement'] },
+  Assignment: { alias: 'asignacion', impl: ['IWorkflowElement'], refs: [['controller', 'Controller', '1'], ['role', 'Role', '1']] },
   Activity: { abstract: true, impl: ['core:INamedConcept', 'IWorkflowElement'], refs: [['role', 'Role', '1']] },
   ManualActivity: { ext: 'Activity', alias: 'manual' },
   AutomatedActivity: { ext: 'Activity', alias: 'automatica' },
@@ -49,10 +49,10 @@ const D = {
   ReachableCheck: { ext: 'Check', alias: 'verificar alcanzable', refs: [['state', 'State', '1']] },
   SoundCheck: { ext: 'Check', alias: 'verificar sound' },
   PathCheck: { ext: 'Check', alias: 'verificar ruta', refs: [['state', 'State', '1']], children: [['steps', 'TransitionRef', '0..n']] },
-  ActorsCheck: { ext: 'Check', alias: 'verificar actores', refs: [['activity', 'Activity', '1']], children: [['actors', 'ActorRef', '0..n']] },
+  ControllersCheck: { ext: 'Check', alias: 'verificar controladores', refs: [['activity', 'Activity', '1']], children: [['controllers', 'ControllerRef', '0..n']] },
   SimulationCheck: { ext: 'Check', alias: 'verificar simulacion', refs: [['state', 'State', '1']] },
   TransitionRef: { refs: [['transition', 'Transition', '1']] },
-  ActorRef: { refs: [['actor', 'Actor', '1']] },
+  ControllerRef: { refs: [['controller', 'Controller', '1']] },
 
   // ---- tipos
   Type: { abstract: true },

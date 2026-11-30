@@ -9,6 +9,7 @@ const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const argMps = process.argv.indexOf('--mps');
 const MPS = argMps > 0 ? process.argv[argMps + 1] : (process.env.MPS_HOME || 'C:/Program Files/JetBrains/MPS 2026.2');
+require('./source-hash').checkMps(MPS);
 const JBR = path.join(MPS, 'jbr', 'bin');
 const exe = n => path.join(JBR, process.platform === 'win32' ? n + '.exe' : n);
 
@@ -39,6 +40,8 @@ run(exe('java'), ['-Dstdout.encoding=UTF-8', '-cp', out + path.delimiter + testO
 const jar = path.join(ROOT, 'solutions', 'wvdl.reasoner', 'lib', 'wvdl-reasoner.jar');
 fs.mkdirSync(path.dirname(jar), { recursive: true });
 writeJar(jar, out);
+const { sourceHash, HASH_FILE } = require('./source-hash');
+fs.writeFileSync(HASH_FILE, sourceHash() + '\n'); // permite detectar un JAR desactualizado
 console.log('written', path.relative(ROOT, jar));
 
 // Minimal deterministic jar (zip) writer: the bundled JBR has no `jar` tool.

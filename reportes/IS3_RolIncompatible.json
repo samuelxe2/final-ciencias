@@ -7,7 +7,7 @@
     "transitions": 2,
     "activities": 1,
     "roles": 1,
-    "actors": 1,
+    "controllers": 1,
     "variables": 0
   },
   "findings": [

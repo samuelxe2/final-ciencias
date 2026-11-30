@@ -28,8 +28,8 @@ public final class ReasonerSelfTest {
     B fin(String n) { return st(n, StateKind.FINAL); }
     B human(String n) { m.roles.add(new WfModel.Role(n, WfModel.RoleKind.HUMAN, null)); return this; }
     B system(String n) { m.roles.add(new WfModel.Role(n, WfModel.RoleKind.SYSTEM, null)); return this; }
-    B actor(String n) { m.actors.add(new WfModel.Actor(n, null)); return this; }
-    B assign(String a, String r) { m.assignments.add(new WfModel.Assignment(m.actor(a), m.role(r), null)); return this; }
+    B controller(String n) { m.controllers.add(new WfModel.Controller(n, null)); return this; }
+    B assign(String a, String r) { m.assignments.add(new WfModel.Assignment(m.controller(a), m.role(r), null)); return this; }
     B manual(String n, String role) { m.activities.add(new WfModel.Activity(n, WfModel.ActivityKind.MANUAL, m.role(role), null)); return this; }
     B auto(String n, String role) { m.activities.add(new WfModel.Activity(n, WfModel.ActivityKind.AUTOMATED, m.role(role), null)); return this; }
     B var(String n, Type t) { m.variables.add(new WfModel.Variable(n, t, null, null)); return this; }
@@ -80,7 +80,7 @@ public final class ReasonerSelfTest {
     check("V-02 simulación con monto=500 termina en Aprobado", r2.simulation.last.name.equals("Aprobado"), r2.simulation.last);
 
     // V-03 actividad automática con rol de sistema + auto-bucle
-    B v3 = new B("V03").system("Motor").human("Revisor").actor("Bot").actor("Ana").assign("Bot", "Motor").assign("Ana", "Revisor")
+    B v3 = new B("V03").system("Motor").human("Revisor").controller("Bot").controller("Ana").assign("Bot", "Motor").assign("Ana", "Revisor")
         .auto("Calcular", "Motor").manual("Revisar", "Revisor").init("Inicio").ord("Revision").fin("Fin");
     v3.tr("T1", "Inicio", "Revision", "Calcular", null).tr("T2", "Revision", "Revision", "Revisar", null).tr("T3", "Revision", "Fin", "Revisar", null);
     Analyzer.Result r3 = Analyzer.analyze(v3.m);
@@ -128,7 +128,7 @@ public final class ReasonerSelfTest {
     B tp = new B("TP").init("Inicio").ord("Puente").ord("L").fin("Fin").tr("T0", "Inicio", "Fin").tr("T1", "Inicio", "Puente").tr("T2", "Puente", "L").tr("T3", "L", "L");
     expectCodes("WF-TRAPPED + livelock por auto-bucle", Analyzer.analyze(tp.m), "WF-TRAPPED", "WF-LIVELOCK");
 
-    // I-R4 guarda muerta + rol sin actor
+    // I-R4 guarda muerta + rol sin controlador
     B ir4 = new B("IR4").var("x", Type.INTEGER).human("Auditor").manual("Auditar", "Auditor").init("Inicio").fin("Fin").fin("Raro");
     ir4.tr("T1", "Inicio", "Fin", "Auditar", null).tr("T2", "Inicio", "Raro", null, and(lt(ir4.v("x"), i(1)), eq(ir4.v("x"), i(5))));
     Analyzer.Result rr4 = Analyzer.analyze(ir4.m);
@@ -150,13 +150,13 @@ public final class ReasonerSelfTest {
     check("SAT not(s==\"a\") or s==\"a\" es SAT", GuardSolver.satisfiable(or(not(eq(gs.v("s"), s("a"))), eq(gs.v("s"), s("a")))) == GuardSolver.Result.SAT, "");
 
     // Verificaciones declaradas
-    B ck = new B("CK").human("Revisor").actor("Ana").assign("Ana", "Revisor").manual("Revisar", "Revisor")
+    B ck = new B("CK").human("Revisor").controller("Ana").assign("Ana", "Revisor").manual("Revisar", "Revisor")
         .init("Inicio").ord("Revision").fin("Fin").ord("Huerfano").tr("T1", "Inicio", "Revision").tr("T2", "Revision", "Fin", "Revisar", null);
     WfModel.Check ok1 = new WfModel.Check(WfModel.Check.Kind.REACHABLE, ck.m.state("Fin"), null, null);
     WfModel.Check ok2 = new WfModel.Check(WfModel.Check.Kind.PATH, ck.m.state("Fin"), null, null);
     ok2.steps.add(ck.m.transitions.get(0)); ok2.steps.add(ck.m.transitions.get(1));
-    WfModel.Check ok3 = new WfModel.Check(WfModel.Check.Kind.ACTORS, null, ck.m.activity("Revisar"), null);
-    ok3.actors.add(ck.m.actor("Ana"));
+    WfModel.Check ok3 = new WfModel.Check(WfModel.Check.Kind.CONTROLLERS, null, ck.m.activity("Revisar"), null);
+    ok3.controllers.add(ck.m.controller("Ana"));
     WfModel.Check ok4 = new WfModel.Check(WfModel.Check.Kind.SIMULATION, ck.m.state("Fin"), null, null);
     WfModel.Check bad1 = new WfModel.Check(WfModel.Check.Kind.REACHABLE, ck.m.state("Huerfano"), null, null);
     ck.m.checks.addAll(List.of(ok1, ok2, ok3, ok4, bad1));
@@ -165,6 +165,42 @@ public final class ReasonerSelfTest {
     B ck2 = new B("CK2").init("A").ord("B").fin("C").tr("T1", "A", "B").tr("T2", "B", "B").tr("T3", "B", "C");
     ck2.m.checks.add(new WfModel.Check(WfModel.Check.Kind.SOUND, null, null, null));
     expectCodes("verificar sound con auto-bucle que sí termina", Analyzer.analyze(ck2.m));
+
+    // ---------------------------------------------------------------- casos borde (robustez)
+    Analyzer.Result empty = Analyzer.analyze(new WfModel("Vacio", null));
+    expectCodes("workflow vacío: I1 + I2, sin excepción", empty, "WF-NO-INITIAL", "WF-NO-FINAL");
+    check("workflow vacío: JSON se genera", JsonReport.render(empty).contains("\"status\": \"INVALID\""), "");
+
+    B inc = new B("INC").init("A").fin("B");
+    inc.m.transitions.add(new WfModel.Transition("T1", inc.m.state("A"), null, null, null, null, null));
+    expectCodes("transición sin destino", Analyzer.analyze(inc.m), "WF-INCOMPLETE-TRANSITION");
+
+    B ig2 = new B("IG2").var("x", Type.INTEGER).init("A").fin("B");
+    ig2.tr("T1", "A", "B", null, lt(ig2.v("x"), null)); // falta el operando derecho
+    check("guarda incompleta: INCOMPLETE", GuardSolver.satisfiable(lt(ig2.v("x"), null)) == GuardSolver.Result.INCOMPLETE, "");
+    expectCodes("guarda incompleta no se marca como muerta", Analyzer.analyze(ig2.m));
+
+    B bad = new B("BAD").init("A").fin("B").tr("T1", "A", "B");
+    bad.m.addProblem("WF-INT-RANGE", null, "99999999999999999999", "literal fuera de rango");
+    Analyzer.Result rbad = Analyzer.analyze(bad.m);
+    expectCodes("problema de entrada bloquea el análisis", rbad, "WF-INT-RANGE");
+    check("problema de entrada: INVALID y sin fase 2", rbad.status().equals("INVALID") && !rbad.staticallyValid, rbad.status());
+
+    B unk = new B("UNK").init("A").fin("B");
+    Expr big = b(true);
+    for (int k = 0; k < 6; k++) { unk.var("v" + k, Type.INTEGER); big = and(big, lt(unk.v("v" + k), i(10 * k + 1))); }
+    for (int k = 0; k < 6; k++) big = and(big, lt(i(100 + k), unk.v("v" + k)));
+    unk.tr("T1", "A", "B", null, big);
+    check("guarda enorme: UNKNOWN", GuardSolver.satisfiable(big) == GuardSolver.Result.UNKNOWN, "");
+    expectCodes("guarda indecidible: advertencia y se asume habilitable", Analyzer.analyze(unk.m), "WF-GUARD-UNKNOWN");
+
+    B lim = new B("LIM").var("x", Type.INTEGER);
+    check("x == Long.MAX_VALUE es SAT (sin desborde)", GuardSolver.satisfiable(eq(lim.v("x"), i(Long.MAX_VALUE))) == GuardSolver.Result.SAT, "");
+    check("x < Long.MIN_VALUE es UNSAT (sin desborde)", GuardSolver.satisfiable(lt(lim.v("x"), i(Long.MIN_VALUE))) == GuardSolver.Result.UNSAT, "");
+
+    check("freeName tras borrar T2 de T1,T2,T3", WfModel.freeName("T", 3, Set.of("T1", "T3")).equals("T4"), WfModel.freeName("T", 3, Set.of("T1", "T3")));
+    check("freeName reutiliza hueco", WfModel.freeName("T", 2, Set.of("T1")).equals("T2"), "");
+    check("reporte de fallo interno", JsonReport.renderFailure("W", "boom").contains("\"status\": \"INTERNAL_ERROR\""), "");
 
     // JSON determinista
     String j1 = JsonReport.render(Analyzer.analyze(v3.m)), j2 = JsonReport.render(Analyzer.analyze(v3.m));

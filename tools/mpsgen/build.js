@@ -1,14 +1,26 @@
 // Builds the WVDL MPS project files into the repository root.
-// Usage: node tools/mpsgen/build.js
+// Usage: node tools/mpsgen/build.js [--force]
+//
+// Guard: the generated files (.mps models, module descriptors, .mps/ project
+// files) are recorded with their SHA-1 in generated.manifest.json. If a file
+// changed on disk since it was generated (e.g. the team edited it in the MPS
+// IDE), NOTHING is written and the conflicting files are listed; --force
+// overwrites them anyway.
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { normalize } = require('./normalize');
 const G = require('./mpsgen');
 const S = require('./wvdl/structure');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LANG_DIR = path.join(ROOT, 'languages', 'wvdl');
-const w = (rel, txt) => { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); };
+const FORCE = process.argv.includes('--force');
+const MANIFEST = path.join(__dirname, 'generated.manifest.json');
+const pending = new Map(); // absolute path -> content (written only at the end, after the guard)
+const write = (file, txt) => pending.set(path.resolve(file), txt);
+const w = (rel, txt) => write(path.join(ROOT, rel), txt);
 
 const ids = {
   lang: S.LANG_ID,
@@ -40,13 +52,13 @@ const models = [structure];
 const fileOf = new Map([[structure, path.join(LANG_DIR, 'models', 'structure.mps')]]);
 
 // further aspects are plugged in by the aspect modules
-const ctx = { G, S, decl, DEVKIT, USE, ids, models, fileOf, LANG_DIR, ROOT };
+const ctx = { G, S, decl, DEVKIT, USE, ids, models, fileOf, LANG_DIR, ROOT, write };
 for (const aspect of ['editor', 'behavior', 'constraints', 'typesystem', 'textGen', 'sandbox', 'tests']) {
   const f = path.join(__dirname, 'wvdl', aspect + '.js');
   if (fs.existsSync(f)) require(f).build(ctx);
 }
 
-G.writeModels(models, m => fileOf.get(m));
+G.writeModels(models, m => fileOf.get(m), write);
 
 // ------------------------------------------------------------------ module descriptors
 const langVersions = require('./wvdl/versions').languageVersions;
@@ -63,7 +75,6 @@ w('languages/wvdl/wvdl.mpl', `<?xml version="1.0" encoding="UTF-8"?>
     </facet>
   </facets>
   <accessoryModels />
-  <generators />
   <dependencies>
     <dependency reexport="false">2d3c70e9-aab2-4870-8d8d-6036800e4103(jetbrains.mps.kernel)</dependency>
     <dependency reexport="false">d7eb0a2a-bd50-4576-beae-e4a89db35f20(jetbrains.mps.lang.scopes.runtime)</dependency>
@@ -90,7 +101,7 @@ ${langVersions}
 `);
 
 w('solutions/wvdl.reasoner/wvdl.reasoner.msd', `<?xml version="1.0" encoding="UTF-8"?>
-<solution name="wvdl.reasoner" uuid="${ids.reasoner}" moduleVersion="0" compileInMPS="true">
+<solution name="wvdl.reasoner" uuid="${ids.reasoner}" moduleVersion="0">
   <models>
     <modelRoot contentPath="\${module}" type="java_classes">
       <sourceRoot location="lib" />
@@ -102,7 +113,6 @@ w('solutions/wvdl.reasoner/wvdl.reasoner.msd', `<?xml version="1.0" encoding="UT
       <library location="\${module}/lib/wvdl-reasoner.jar" />
     </facet>
   </facets>
-  <sourcePath />
   <dependencies>
     <dependency reexport="false">6354ebe7-c22a-4a0f-ac54-50b52ab9b065(JDK)</dependency>
     <dependency reexport="false">8865b7a8-5271-43d3-884c-6fd1d9cfdd34(MPS.OpenAPI)</dependency>
@@ -140,7 +150,7 @@ w('solutions/wvdl.sandbox/wvdl.sandbox.msd', `<?xml version="1.0" encoding="UTF-
 `);
 
 const modules = ['languages/wvdl/wvdl.mpl', 'solutions/wvdl.reasoner/wvdl.reasoner.msd', 'solutions/wvdl.sandbox/wvdl.sandbox.msd'];
-if (fs.existsSync(path.join(ROOT, 'solutions/wvdl.tests/wvdl.tests.msd'))) modules.push('solutions/wvdl.tests/wvdl.tests.msd');
+if (pending.has(path.join(ROOT, 'solutions', 'wvdl.tests', 'wvdl.tests.msd'))) modules.push('solutions/wvdl.tests/wvdl.tests.msd');
 w('.mps/modules.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="MPSProject">
@@ -166,4 +176,29 @@ w('.mps/version.xml', `<?xml version="1.0" encoding="UTF-8"?>
 </project>
 `);
 w('.mps/migration.xml', fs.readFileSync(path.join(__dirname, 'wvdl', 'migration.xml'), 'utf8'));
-console.log('WVDL project written to', ROOT);
+// ------------------------------------------------------------------ guarded write
+// Se compara el contenido SEMÁNTICO (ver normalize.js): un re-guardado de MPS
+// (otros índices, CRLF, versiones en los descriptores) no es un conflicto y no
+// se reescribe; una edición real hecha en el IDE sí bloquea la escritura.
+const sha1 = s => crypto.createHash('sha1').update(s).digest('hex');
+const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
+const manifest = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : {};
+const conflicts = [], toWrite = [];
+for (const [file, txt] of pending) {
+  const r = rel(file), gen = normalize(file, txt);
+  if (!fs.existsSync(file)) { toWrite.push(file); continue; }
+  const disk = normalize(file, fs.readFileSync(file, 'utf8'));
+  if (disk === gen) continue;                          // mismo contenido (quizá en formato de MPS): no se toca
+  toWrite.push(file);
+  if (manifest[r] !== sha1(disk)) conflicts.push(r);   // cambió desde la última generación
+}
+if (conflicts.length && !FORCE) {
+  console.error('NO se escribió nada. Estos archivos cambiaron desde la última generación (¿editados en el IDE de MPS?):');
+  for (const c of conflicts) console.error('  ' + c);
+  console.error('Pasa esos cambios a tools/mpsgen/wvdl/*.js, o usa --force para sobrescribirlos.');
+  process.exit(2);
+}
+for (const file of toWrite) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, pending.get(file)); }
+for (const [file, txt] of pending) manifest[rel(file)] = sha1(normalize(file, txt));
+fs.writeFileSync(MANIFEST, JSON.stringify(Object.fromEntries(Object.entries(manifest).sort()), null, 1) + '\n');
+console.log(`WVDL: ${pending.size} archivos, ${toWrite.length} escritos${conflicts.length ? ` (${conflicts.length} sobrescritos con --force)` : ''}`);

@@ -3,12 +3,12 @@
 //    warnings that the typesystem rules (i.e. the reasoner) must report;
 //    valid workflows are checked to have no errors at all.
 //  * Inferencias: test methods asserting the facts inferred by the reasoner
-//    (reachability sets, livelocks, shortest paths, actors, simulation).
+//    (reachability sets, livelocks, shortest paths, controllers, simulation).
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
-module.exports.build = ({ G, S, USE, ids, models, fileOf, ROOT }) => {
+module.exports.build = ({ G, S, USE, ids, models, fileOf, ROOT, write }) => {
   const { N, X } = G;
   const STUB = `${ids.reasoner}/java:wvdl.reasoner.mps(wvdl.reasoner/)`;
   const UT = G.languages['jetbrains.mps.baseLanguage.unitTest'];
@@ -49,7 +49,7 @@ module.exports.build = ({ G, S, USE, ids, models, fileOf, ROOT }) => {
 
   // ------------------------------------------------------------ inferencias (verificaciones declaradas)
   // Los workflows válidos declaran propiedades VERDADERAS (sound, alcanzabilidad,
-  // ruta más corta, actores inferidos, fin de la simulación): no debe haber errores.
+  // ruta más corta, controladores inferidos, fin de la simulación): no debe haber errores.
   // El contraejemplo declara propiedades FALSAS: cada una debe reportarse como error.
   const b = fresh();
   for (const root of [b.V01, b.V02, b.V03]) noErrors(root);
@@ -110,6 +110,5 @@ module.exports.build = ({ G, S, USE, ids, models, fileOf, ROOT }) => {
   </dependencyVersions>
 </solution>
 `;
-  fs.mkdirSync(path.join(ROOT, 'solutions', 'wvdl.tests'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'solutions', 'wvdl.tests', 'wvdl.tests.msd'), msd);
+  write(path.join(ROOT, 'solutions', 'wvdl.tests', 'wvdl.tests.msd'), msd);
 };

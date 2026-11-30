@@ -25,7 +25,8 @@ import wvdl.reasoner.model.WfModel;
  */
 public final class GuardSolver {
 
-  public enum Result { SAT, UNSAT, UNKNOWN }
+  /** UNKNOWN: se superó el límite de valuaciones. INCOMPLETE: falta un operando, una variable o su tipo. */
+  public enum Result { SAT, UNSAT, UNKNOWN, INCOMPLETE }
 
   /** Límite de valuaciones exploradas antes de responder UNKNOWN. */
   public static final int MAX_VALUATIONS = 200_000;
@@ -37,7 +38,7 @@ public final class GuardSolver {
     Set<WfModel.Variable> vars = new LinkedHashSet<>();
     Set<Long> ints = new TreeSet<>();
     Set<String> strs = new TreeSet<>();
-    if (!collect(g, vars, ints, strs)) return Result.UNKNOWN; // expresión incompleta
+    if (!collect(g, vars, ints, strs)) return Result.INCOMPLETE; // expresión incompleta
     int nInt = 0, nStr = 0;
     for (WfModel.Variable v : vars) {
       if (v.type == Type.INTEGER) nInt++;
@@ -47,7 +48,10 @@ public final class GuardSolver {
     if (ints.isEmpty()) for (long i = 0; i < Math.max(1, nInt); i++) intDom.add(i);
     else {
       Set<Long> pts = new TreeSet<>();
-      for (long c : ints) for (long d = -Math.max(1, nInt); d <= Math.max(1, nInt); d++) pts.add(c + d);
+      for (long c : ints) for (long d = -Math.max(1, nInt); d <= Math.max(1, nInt); d++) {
+        // cerca de los límites de long la región exterior no existe: se omite el punto que desborda
+        try { pts.add(Math.addExact(c, d)); } catch (ArithmeticException overflow) { /* sin representante */ }
+      }
       intDom.addAll(pts);
     }
     List<Object> strDom = new ArrayList<>(strs);
@@ -58,7 +62,7 @@ public final class GuardSolver {
     List<List<Object>> doms = new ArrayList<>();
     long total = 1;
     for (WfModel.Variable v : vs) {
-      if (v.type == null) return Result.UNKNOWN;
+      if (v.type == null) return Result.INCOMPLETE;
       List<Object> d = v.type == Type.INTEGER ? intDom : v.type == Type.STRING ? strDom : boolDom;
       doms.add(d);
       total *= d.size();
@@ -69,7 +73,7 @@ public final class GuardSolver {
     while (true) {
       for (int i = 0; i < vs.size(); i++) sigma.put(vs.get(i), doms.get(i).get(idx[i]));
       Boolean r = Eval.holds(g, sigma);
-      if (r == null) return Result.UNKNOWN;
+      if (r == null) return Result.INCOMPLETE;
       if (r) return Result.SAT;
       int k = 0;
       while (k < idx.length && ++idx[k] == doms.get(k).size()) { idx[k] = 0; k++; }

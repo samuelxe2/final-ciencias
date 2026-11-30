@@ -7,7 +7,7 @@
     "transitions": 4,
     "activities": 1,
     "roles": 1,
-    "actors": 2,
+    "controllers": 2,
     "variables": 0,
     "reachableStates": 4,
     "usefulStates": 3,
@@ -19,15 +19,15 @@
       "code": "WF-CHECK-FAILED",
       "severity": "ERROR",
       "phase": "reasoner",
-      "element": "actores de Revisar = Ana,Luis",
-      "message": "la verificación 'actores de Revisar = Ana,Luis' no se cumple: actores inferidos {Ana}"
+      "element": "alcanzable Olvidado",
+      "message": "la verificación 'alcanzable Olvidado' no se cumple: no alcanzable desde Inicio"
     },
     {
       "code": "WF-CHECK-FAILED",
       "severity": "ERROR",
       "phase": "reasoner",
-      "element": "alcanzable Olvidado",
-      "message": "la verificación 'alcanzable Olvidado' no se cumple: no alcanzable desde Inicio"
+      "element": "controladores de Revisar = Ana,Luis",
+      "message": "la verificación 'controladores de Revisar = Ana,Luis' no se cumple: controladores inferidos {Ana}"
     },
     {
       "code": "WF-CHECK-FAILED",
@@ -82,7 +82,7 @@
     "pathsToFinals": {
       "Fin": ["T1", "T2"]
     },
-    "actorsByActivity": {
+    "controllersByActivity": {
       "Revisar": ["Ana"]
     }
   },
@@ -103,9 +103,9 @@
       "inferred": "ruta más corta T1,T2"
     },
     {
-      "check": "actores de Revisar = Ana,Luis",
+      "check": "controladores de Revisar = Ana,Luis",
       "result": "FAIL",
-      "inferred": "actores inferidos {Ana}"
+      "inferred": "controladores inferidos {Ana}"
     },
     {
       "check": "simulacion termina en Bucle",

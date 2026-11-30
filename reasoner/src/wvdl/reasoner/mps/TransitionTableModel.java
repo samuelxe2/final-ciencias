@@ -41,7 +41,9 @@ public class TransitionTableModel extends AbstractTableModel {
   @Override public void insertRow(int rowNumber) {
     SContainmentLink link = MpsAdapter.link(workflow, "transitions");
     SNode t = workflow.getModel().createNode((SConcept) link.getTargetConcept());
-    t.setProperty(nameProperty(t), "T" + (rows().size() + 1));
+    java.util.Set<String> used = new java.util.HashSet<>();
+    for (SNode r : rows()) used.add(MpsAdapter.prop(r, "name"));
+    t.setProperty(nameProperty(t), wvdl.reasoner.model.WfModel.freeName("T", rows().size() + 1, used));
     t.addChild(MpsAdapter.link(t, "from"), newChild(t, "from"));
     t.addChild(MpsAdapter.link(t, "to"), newChild(t, "to"));
     List<SNode> rs = rows();

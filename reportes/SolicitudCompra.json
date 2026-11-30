@@ -7,7 +7,7 @@
     "transitions": 6,
     "activities": 4,
     "roles": 4,
-    "actors": 4,
+    "controllers": 4,
     "variables": 3,
     "reachableStates": 6,
     "usefulStates": 6,
@@ -39,7 +39,7 @@
       "Aprobada": ["T1", "T2", "T6"],
       "Rechazada": ["T1", "T3", "T5"]
     },
-    "actorsByActivity": {
+    "controllersByActivity": {
       "AutorizarGasto": ["Sofia"],
       "EmitirOrden": ["SAP"],
       "RegistrarSolicitud": ["Carla"],
@@ -63,9 +63,9 @@
       "inferred": "ruta más corta T1,T2,T6"
     },
     {
-      "check": "actores de AutorizarGasto = Sofia",
+      "check": "controladores de AutorizarGasto = Sofia",
       "result": "PASS",
-      "inferred": "actores inferidos {Sofia}"
+      "inferred": "controladores inferidos {Sofia}"
     },
     {
       "check": "simulacion termina en Aprobada",

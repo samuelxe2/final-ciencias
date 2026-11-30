@@ -133,13 +133,13 @@
         </node>
       </node>
       <node concept="x9" id="1QhYAn3stu" role="x7">
-        <property role="xa" value="actores:" />
+        <property role="xa" value="controladores:" />
         <node concept="xh" id="15mKgcueBK" role="xg">
           <property role="xj" value="true" />
         </node>
       </node>
       <node concept="xk" id="1W5Xvn9qWS" role="x7">
-        <ref role="xd" to="i000:1faHt9nBnL" />
+        <ref role="xd" to="i000:1kK4ZPucU2" />
         <node concept="xo" id="1c46d1nMmF" role="xm" />
         <node concept="xp" id="1I357z2YdY" role="xg">
           <property role="xj" value="true" />
@@ -149,7 +149,7 @@
         </node>
       </node>
       <node concept="x9" id="1vDquLeWvv" role="x7">
-        <property role="xa" value="asignaciones (actor x rol):" />
+        <property role="xa" value="asignaciones (controlador x rol):" />
         <node concept="xh" id="1FB8gP8756" role="xg">
           <property role="xj" value="true" />
         </node>
@@ -301,14 +301,14 @@
     </node>
   </node>
   <node concept="x0" id="1BkBL6q8pM">
-    <ref role="x2" to="i000:1q9sv0efva" resolve="ActorsCheck" />
+    <ref role="x2" to="i000:1VcoHm55rm" resolve="ControllersCheck" />
     <node concept="x5" id="1CKUyY5SGp" role="x4">
       <node concept="x8" id="1uC06EZcrC" role="x6" />
       <node concept="x9" id="1pfEJpWHbC" role="x7">
-        <property role="xa" value="verificar actores de" />
+        <property role="xa" value="verificar controladores de" />
       </node>
       <node concept="x16" id="1zmrTFm45I" role="x7">
-        <ref role="xd" to="i000:1P5fYFbZq6" />
+        <ref role="xd" to="i000:10SOMC0RIR" />
         <node concept="x18" id="15aW433BOy" role="x17">
           <node concept="xb" id="15mvQFef8k" role="x4">
             <property role="xe" value="true" />
@@ -321,7 +321,7 @@
       </node>
       <node concept="xk" id="1yFv266TSO" role="x7">
         <property role="xn" value="," />
-        <ref role="xd" to="i000:1uNrA8stWm" />
+        <ref role="xd" to="i000:13qeESgNrH" />
         <node concept="x19" id="1gR1PBJRAo" role="xm" />
       </node>
     </node>
@@ -357,9 +357,9 @@
     </node>
   </node>
   <node concept="x0" id="1CdO6RoI2X">
-    <ref role="x2" to="i000:1FCiA1gU7h" resolve="ActorRef" />
+    <ref role="x2" to="i000:1t34SJfgLC" resolve="ControllerRef" />
     <node concept="x16" id="14Viq5J6uC" role="x4">
-      <ref role="xd" to="i000:125TVJz878" />
+      <ref role="xd" to="i000:16ZT642s9P" />
       <node concept="x18" id="1ziuk6Fr7p" role="x17">
         <node concept="xb" id="1jGxuYw25A" role="x4">
           <property role="xe" value="true" />
@@ -429,11 +429,11 @@
     </node>
   </node>
   <node concept="x0" id="1aQ1gr6MJv">
-    <ref role="x2" to="i000:1yv6EdUUkj" resolve="Actor" />
+    <ref role="x2" to="i000:1SCpBQZjcF" resolve="Controller" />
     <node concept="x5" id="1vbZYmQZxc" role="x4">
       <node concept="x8" id="1XJUT7BB8L" role="x6" />
       <node concept="x9" id="1LnU9XhhOH" role="x7">
-        <property role="xa" value="actor" />
+        <property role="xa" value="controlador" />
       </node>
       <node concept="xb" id="1NkQSZb79j" role="x7">
         <ref role="xd" to="i001:h0TrG11" resolve="name" />

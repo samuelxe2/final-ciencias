@@ -61,9 +61,9 @@ public final class WvdlTestSupport {
     return "<sin ruta>";
   }
 
-  /** Actores habilitados para una actividad (inferidos por asignación de rol). */
-  public static String actors(SNode wf, String activity) {
-    for (Map.Entry<WfModel.Activity, List<WfModel.Actor>> e : r(wf).actorsByActivity.entrySet())
+  /** Controladores habilitados para una actividad (inferidos por asignación de rol). */
+  public static String controllers(SNode wf, String activity) {
+    for (Map.Entry<WfModel.Activity, List<WfModel.Controller>> e : r(wf).controllersByActivity.entrySet())
       if (e.getKey().name.equals(activity)) return join(e.getValue());
     return "<sin actividad>";
   }

@@ -275,10 +275,12 @@ function emit(model, allModels) {
   return out.join('\n') + '\n';
 }
 
-function writeModels(models, fileFor) {
+// write(file, content) lets the caller decide how files are written (build.js guards overwrites)
+function writeModels(models, fileFor, write) {
   for (const m of models) assignIds(m);
   for (const m of models) {
     const file = fileFor(m);
+    if (write) { write(file, emit(m, models)); continue; }
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, emit(m, models));
   }

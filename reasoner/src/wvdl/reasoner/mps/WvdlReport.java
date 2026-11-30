@@ -9,6 +9,13 @@ public final class WvdlReport {
   private WvdlReport() {}
 
   public static String json(SNode workflow) {
-    return JsonReport.render(Analyzer.analyze(MpsAdapter.build(workflow).model));
+    try {
+      Analyzer.Result r = WvdlChecks.analyze(workflow);
+      if (r == null) r = Analyzer.analyze(MpsAdapter.build(workflow).model);
+      return JsonReport.render(r);
+    } catch (RuntimeException e) {
+      // nunca dejar la generación sin artefacto: se emite un reporte de error explícito
+      return JsonReport.renderFailure(MpsAdapter.prop(workflow, "name"), WvdlChecks.internal(e));
+    }
   }
 }

@@ -11,7 +11,7 @@
       <concept id="1412782381407505714" name="wvdl.structure.Workflow" flags="ng" index="x0">
         <child id="1528467127056001332" name="states" index="x1" />
         <child id="3742483036895970086" name="roles" index="x2" />
-        <child id="2514821820973565857" name="actors" index="x3" />
+        <child id="52537641591893410" name="controllers" index="x3" />
         <child id="3059050193924877675" name="assignments" index="x4" />
         <child id="2442891784385824884" name="activities" index="x5" />
         <child id="4297088327742399859" name="transitions" index="x6" />
@@ -22,9 +22,9 @@
       <concept id="4340915256483426058" name="wvdl.structure.OrdinaryState" flags="ng" index="xc" />
       <concept id="4548869926607402224" name="wvdl.structure.FinalState" flags="ng" index="xd" />
       <concept id="4580885630124225313" name="wvdl.structure.HumanRole" flags="ng" index="xe" />
-      <concept id="1575272884437960782" name="wvdl.structure.Actor" flags="ng" index="xf" />
+      <concept id="1410141316587073896" name="wvdl.structure.Controller" flags="ng" index="xf" />
       <concept id="2754388617126347878" name="wvdl.structure.Assignment" flags="ng" index="xg">
-        <reference id="3435594342687597196" name="actor" index="xh" />
+        <reference id="1189961038036479041" name="controller" index="xh" />
         <reference id="4297639191499006525" name="role" index="xi" />
       </concept>
       <concept id="298054231284038334" name="wvdl.structure.ManualActivity" flags="ng" index="xj" />
@@ -56,12 +56,12 @@
       <concept id="506719079257640917" name="wvdl.structure.TransitionRef" flags="ng" index="x13">
         <reference id="2600406349640642610" name="transition" index="x14" />
       </concept>
-      <concept id="1810144407881132328" name="wvdl.structure.ActorsCheck" flags="ng" index="x15">
-        <reference id="2003057994849096830" name="activity" index="x16" />
-        <child id="1944458948576600817" name="actors" index="x17" />
+      <concept id="1841143871756216659" name="wvdl.structure.ControllersCheck" flags="ng" index="x15">
+        <reference id="3874432702624479826" name="activity" index="x16" />
+        <child id="2392972293819260910" name="controllers" index="x17" />
       </concept>
-      <concept id="3945133872824800573" name="wvdl.structure.ActorRef" flags="ng" index="x18">
-        <reference id="2607128528215628765" name="actor" index="x19" />
+      <concept id="3671746576332973692" name="wvdl.structure.ControllerRef" flags="ng" index="x18">
+        <reference id="2902604778147892680" name="controller" index="x19" />
       </concept>
       <concept id="1801005092375930339" name="wvdl.structure.SimulationCheck" flags="ng" index="x1a">
         <reference id="2407784877938928023" name="state" index="x1b" />
@@ -115,11 +115,11 @@
     <node concept="xe" id="1ZhnjVBWin" role="x2">
       <property role="xa" value="Revisor" />
     </node>
-    <node concept="xf" id="1lWSSXOBIN" role="x3">
+    <node concept="xf" id="1pZMu5NqH9" role="x3">
       <property role="xa" value="Ana" />
     </node>
     <node concept="xg" id="1LNTzzMr2B" role="x4">
-      <ref role="xh" node="1lWSSXOBIN" resolve="Ana" />
+      <ref role="xh" node="1pZMu5NqH9" resolve="Ana" />
       <ref role="xi" node="1ZhnjVBWin" resolve="Revisor" />
     </node>
     <node concept="xj" id="1mR8zH6loS" role="x5">
@@ -162,8 +162,8 @@
     </node>
     <node concept="x15" id="1YiW10V2KY" role="x7">
       <ref role="x16" node="1mR8zH6loS" resolve="Revisar" />
-      <node concept="x18" id="1U64InN8dT" role="x17">
-        <ref role="x19" node="1lWSSXOBIN" resolve="Ana" />
+      <node concept="x18" id="1082ceepiF" role="x17">
+        <ref role="x19" node="1pZMu5NqH9" resolve="Ana" />
       </node>
     </node>
     <node concept="x1a" id="1pLf6x1Svo" role="x7">
@@ -187,11 +187,11 @@
     <node concept="xe" id="10p3f9BNhj" role="x2">
       <property role="xa" value="Validador" />
     </node>
-    <node concept="xf" id="167BJwW5F1" role="x3">
+    <node concept="xf" id="1zGH61OEAy" role="x3">
       <property role="xa" value="Luis" />
     </node>
     <node concept="xg" id="1qOTTAw5NO" role="x4">
-      <ref role="xh" node="167BJwW5F1" resolve="Luis" />
+      <ref role="xh" node="1zGH61OEAy" resolve="Luis" />
       <ref role="xi" node="10p3f9BNhj" resolve="Validador" />
     </node>
     <node concept="x1c" id="1G6oNt3sQQ" role="x8">
@@ -291,18 +291,18 @@
     <node concept="xe" id="16JeMQrYn7" role="x2">
       <property role="xa" value="Revisor" />
     </node>
-    <node concept="xf" id="1zOGykRsbN" role="x3">
+    <node concept="xf" id="1wpUEYGVQt" role="x3">
       <property role="xa" value="Bot" />
     </node>
-    <node concept="xf" id="1da3oYWg3L" role="x3">
+    <node concept="xf" id="1sryp3s5j7" role="x3">
       <property role="xa" value="Ana" />
     </node>
     <node concept="xg" id="1LL13wk5uz" role="x4">
-      <ref role="xh" node="1zOGykRsbN" resolve="Bot" />
+      <ref role="xh" node="1wpUEYGVQt" resolve="Bot" />
       <ref role="xi" node="1zRcGuvJw8" resolve="MotorReglas" />
     </node>
     <node concept="xg" id="16TjNP6T7z" role="x4">
-      <ref role="xh" node="1da3oYWg3L" resolve="Ana" />
+      <ref role="xh" node="1sryp3s5j7" resolve="Ana" />
       <ref role="xi" node="16JeMQrYn7" resolve="Revisor" />
     </node>
     <node concept="x1c" id="18m432yd7m" role="x8">
@@ -371,8 +371,8 @@
     <node concept="xx" id="1NDjEkrjbP" role="x7" />
     <node concept="x15" id="1t3E9NizkG" role="x7">
       <ref role="x16" node="1HRhsY8Vw7" resolve="CalcularRiesgo" />
-      <node concept="x18" id="1aO2ErbMxJ" role="x17">
-        <ref role="x19" node="1zOGykRsbN" resolve="Bot" />
+      <node concept="x18" id="1KqnKQxBgQ" role="x17">
+        <ref role="x19" node="1wpUEYGVQt" resolve="Bot" />
       </node>
     </node>
     <node concept="x1a" id="1ObDA1iGD0" role="x7">

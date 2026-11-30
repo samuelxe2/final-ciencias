@@ -7,7 +7,7 @@
     "transitions": 3,
     "activities": 2,
     "roles": 2,
-    "actors": 2,
+    "controllers": 2,
     "variables": 1,
     "reachableStates": 3,
     "usefulStates": 3,
@@ -30,7 +30,7 @@
     "pathsToFinals": {
       "Fin": ["T1", "T3"]
     },
-    "actorsByActivity": {
+    "controllersByActivity": {
       "CalcularRiesgo": ["Bot"],
       "Revisar": ["Ana"]
     }
@@ -42,9 +42,9 @@
       "inferred": "sound"
     },
     {
-      "check": "actores de CalcularRiesgo = Bot",
+      "check": "controladores de CalcularRiesgo = Bot",
       "result": "PASS",
-      "inferred": "actores inferidos {Bot}"
+      "inferred": "controladores inferidos {Bot}"
     },
     {
       "check": "simulacion termina en Fin",

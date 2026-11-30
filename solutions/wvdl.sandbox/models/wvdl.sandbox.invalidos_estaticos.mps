@@ -13,7 +13,7 @@
         <child id="4297088327742399859" name="transitions" index="x2" />
         <child id="2311448109575635965" name="variables" index="x3" />
         <child id="3742483036895970086" name="roles" index="x4" />
-        <child id="2514821820973565857" name="actors" index="x5" />
+        <child id="52537641591893410" name="controllers" index="x5" />
         <child id="3059050193924877675" name="assignments" index="x6" />
         <child id="2442891784385824884" name="activities" index="x7" />
       </concept>
@@ -41,9 +41,9 @@
         <reference id="3618521687389199141" name="variable" index="xr" />
       </concept>
       <concept id="4580885630124225313" name="wvdl.structure.HumanRole" flags="ng" index="xs" />
-      <concept id="1575272884437960782" name="wvdl.structure.Actor" flags="ng" index="xt" />
+      <concept id="1410141316587073896" name="wvdl.structure.Controller" flags="ng" index="xt" />
       <concept id="2754388617126347878" name="wvdl.structure.Assignment" flags="ng" index="xu">
-        <reference id="3435594342687597196" name="actor" index="xv" />
+        <reference id="1189961038036479041" name="controller" index="xv" />
         <reference id="4297639191499006525" name="role" index="xw" />
       </concept>
       <concept id="1480812486812752603" name="wvdl.structure.AutomatedActivity" flags="ng" index="xx" />
@@ -146,11 +146,11 @@
     <node concept="xs" id="1uEQW2nUI4" role="x4">
       <property role="x9" value="Revisor" />
     </node>
-    <node concept="xt" id="17OTjCvdh3" role="x5">
+    <node concept="xt" id="1Txewz6M3F" role="x5">
       <property role="x9" value="Ana" />
     </node>
     <node concept="xu" id="1umfFKhHIm" role="x6">
-      <ref role="xv" node="17OTjCvdh3" resolve="Ana" />
+      <ref role="xv" node="1Txewz6M3F" resolve="Ana" />
       <ref role="xw" node="1uEQW2nUI4" resolve="Revisor" />
     </node>
     <node concept="xx" id="1nQcb0d4TA" role="x7">
