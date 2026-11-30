@@ -6,7 +6,7 @@ DSL para modelar flujos de aprobación y **verificarlos formalmente**. Cada `wor
 - bloqueos (*deadlocks*),
 - ciclos sin salida (*livelocks*, mediante SCC de Tarjan),
 - guardas insatisfacibles,
-- roles sin actor asignado.
+- roles sin controlador asignado.
 
 También comprueba las **verificaciones** que declara el usuario (`verificar sound`, `verificar ruta hacia X = T1, T2`, …) y genera un reporte JSON por workflow.
 
@@ -19,7 +19,7 @@ También comprueba las **verificaciones** que declara el usuario (`verificar sou
 | `solutions/wvdl.sandbox/` | Modelos de ejemplo: válidos, inválidos, caso de estudio y contraejemplo |
 | `solutions/wvdl.tests/` | Pruebas `jetbrains.mps.lang.test` (27 casos) |
 | `reasoner/src/` | Código Java del razonador: `model`, `analysis`, `report` y el adaptador `mps` |
-| `reasoner/test/` | Pruebas unitarias del razonador en Java puro (29 casos, sin MPS) |
+| `reasoner/test/` | Pruebas unitarias del razonador en Java puro (43 casos, sin MPS) |
 | `reportes/` | Reportes JSON generados para cada workflow de la sandbox |
 | `tools/` | Scripts: compilar el razonador, generar y probar con MPS headless, generador de modelos |
 
@@ -33,8 +33,8 @@ También comprueba las **verificaciones** que declara el usuario (`verificar sou
 
 Notación del editor:
 
-- **Secciones:** estados, roles, actores, variables, actividades y verificaciones.
-- **Tablas** (`jetbrains.mps.lang.editor.table`): la matriz *actor × rol* y la tabla de transiciones (nombre | origen | destino | actividad | guarda).
+- **Secciones:** estados, roles, controladores, variables, actividades y verificaciones.
+- **Tablas** (`jetbrains.mps.lang.editor.table`): la matriz *controlador × rol* y la tabla de transiciones (nombre | origen | destino | actividad | guarda).
 - **Agregar elementos:** se escriben por su alias, con completado: `inicial`, `estado`, `final`, `rol humano`, `rol sistema`, `manual`, `automatica`, `==`, `<`, `and`, `or`, `not`, `entero`, `booleano`, `texto`, `verificar sound`…
 - **Tabla de transiciones:** Enter inserta una fila nueva.
 
@@ -43,22 +43,30 @@ Notación del editor:
 Requiere MPS 2026.2 instalado en `C:/Program Files/JetBrains/MPS 2026.2`; si está en otro lugar, define `MPS_HOME`. También requiere Node.js.
 
 ```powershell
-node tools/build-reasoner.js    # compila el razonador, corre sus 29 pruebas y crea el JAR
-node tools/mps-generate.js      # make headless: lenguaje + sandbox + tests; copia los JSON a reportes/
-node tools/mps-test.js          # ejecuta las 27 pruebas lang.test
+node tools/build-reasoner.js    # compila el razonador, corre sus 43 pruebas y crea el JAR
+node tools/mps-generate.js      # make headless; recompila el JAR si reasoner/src cambió; copia los JSON a reportes/
+node tools/mps-test.js          # ejecuta las 27 pruebas lang.test; el resultado sale de los reportes JUnit
 ```
 
-> **Importante:** los modelos `.mps` se crearon con `node tools/mpsgen/build.js`, a partir de la descripción en `tools/mpsgen/wvdl/*.js`. **Ese script sobrescribe los modelos.** Cuando el equipo empiece a editar el lenguaje en el IDE de MPS, no lo vuelvan a ejecutar; o bien hagan los cambios en los `.js`, pero no en los dos lados.
+> **Importante:** los modelos `.mps` y los descriptores se generan con `node tools/mpsgen/build.js` a partir de `tools/mpsgen/wvdl/*.js`. El script guarda en `tools/mpsgen/generated.manifest.json` una huella del contenido que generó. Si un archivo cambió desde entonces (por ejemplo, alguien lo editó en el IDE), **no escribe nada** y lista los archivos en conflicto. Un simple re-guardado de MPS (otros índices, CRLF, versiones en los descriptores) no cuenta como cambio. `--force` sobrescribe igual. Hagan los cambios en un solo lado: en los `.js` o en el IDE.
+
+### Robustez
+
+- **Caché en el editor:** el razonador analiza cada workflow una sola vez por cambio, no una vez por nodo. Usa una huella del subárbol.
+- **Fallos internos:** el editor nunca se rompe. Se muestra `[WF-INTERNAL]` sobre el Workflow, y el reporte JSON queda con `status: INTERNAL_ERROR`.
+- **Entradas inválidas:** las referencias a un elemento de tipo incorrecto (`WF-BAD-REFERENCE`) y los enteros fuera de 64 bits (`WF-INT-RANGE`) son errores explícitos.
+- **Guardas indecidibles:** si una guarda supera el límite de valuaciones, se asume que puede habilitarse y se avisa con `WF-GUARD-UNKNOWN`.
+- **Tabla de transiciones:** al insertar una fila se usa el primer nombre libre (T1, T2…), sin duplicar.
 
 ## Correspondencia con la Teoría de la Computación
 
 | Aspecto MPS | Implementación | Fundamento |
 | --- | --- | --- |
 | Structure | 44 conceptos (42 conceptos, de ellos 7 abstractos, y 2 interfaces): herencia (`InitialState`/`FinalState`, `HumanRole`/`SystemRole`, `ManualActivity`/`AutomatedActivity`, operadores…), interfaces `IWorkflowElement` e `IBinaryOperation`, composición y referencias | AST, gramática regular de árboles |
-| Editor | Proyecciones por secciones, tabla de transiciones y matriz actor × rol | Sintaxis concreta; la edición proyectiva no necesita parser, así que no hay ambigüedad |
+| Editor | Proyecciones por secciones, tabla de transiciones y matriz controlador × rol | Sintaxis concreta; la edición proyectiva no necesita parser, así que no hay ambigüedad |
 | Scoping (`Workflow` es `ScopeProvider`) | Toda referencia solo ve elementos del mismo workflow; si apunta a otro → `WF-OUT-OF-SCOPE` | Restricciones sensibles al contexto (declarar antes de usar) |
 | Typesystem (*checking rules*) | Integridad I1–I3, T-ROLE, T-GUARD, T-EQ, T-LT, T-AND/OR, T-NOT, T-INIT | Sistemas de tipos y reglas de inferencia |
-| Razonador | Reach = μX.{s₀}∪post(X) (BFS); CoReach = μX.F∪pre(X) (BFS inversa); *deadlock*; *livelock* (Tarjan); L(M)=∅; satisfacibilidad de guardas; inferencia de actores | Autómatas, puntos fijos (Knaster–Tarski), decidibilidad sobre S finito |
+| Razonador | Reach = μX.{s₀}∪post(X) (BFS); CoReach = μX.F∪pre(X) (BFS inversa); *deadlock*; *livelock* (Tarjan); L(M)=∅; satisfacibilidad de guardas; inferencia de controladores | Autómatas, puntos fijos (Knaster–Tarski), decidibilidad sobre S finito |
 | Simulador | (s,σ) → (s′,σ) si σ ⊨ guarda; determinista, con límite de pasos | Semántica operacional |
 | TextGen | `Workflow` → `<nombre>.json`: hallazgos, propiedades, inferencias, verificaciones y traza | Semántica como traducción a un artefacto |
 
@@ -70,7 +78,7 @@ node tools/mps-test.js          # ejecuta las 27 pruebas lang.test
 
 | Caso | Modelo | Resultado esperado y verificado |
 | --- | --- | --- |
-| V01–V03 | `validos` | VALID, sin errores; sus verificaciones (sound, ruta, actores, simulación) pasan |
+| V01–V03 | `validos` | VALID, sin errores; sus verificaciones (sound, ruta, controladores, simulación) pasan |
 | IS1 | `invalidos_estaticos` | `WF-OUT-OF-SCOPE`: la transición apunta a un estado de otro workflow |
 | IS2 | `invalidos_estaticos` | `T-GUARD`: guarda de tipo Integer |
 | IS3 | `invalidos_estaticos` | `T-ROLE` (actividad automática con rol humano) + `WF-MULTIPLE-INITIAL` |
