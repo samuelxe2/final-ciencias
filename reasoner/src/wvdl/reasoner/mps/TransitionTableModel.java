@@ -10,7 +10,7 @@ import org.jetbrains.mps.openapi.model.SNode;
  * Tabla de transiciones (jetbrains.mps.lang.editor.table):
  * una fila por Transition y las columnas Nombre | Origen | Destino | Actividad | Guarda.
  * Cada celda es un nodo hijo de la transición; las celdas opcionales vacías
- * se crean al editarlas. Enter en una fila inserta una transición nueva.
+ * se crean al editarlas. Enter en una celda con contenido agrega una transición al final.
  */
 public class TransitionTableModel extends AbstractTableModel {
   static final String[] COLUMNS = {null, "from", "to", "via", "guard"};
@@ -49,6 +49,13 @@ public class TransitionTableModel extends AbstractTableModel {
     List<SNode> rs = rows();
     workflow.insertChildBefore(link, t, rowNumber >= 0 && rowNumber < rs.size() ? rs.get(rowNumber) : null);
   }
+
+  /**
+   * Enter dentro de una celda con contenido: el runtime de la tabla pide una columna
+   * nueva. Esta tabla tiene columnas fijas, así que se agrega una transición al final.
+   * (Enter en el borde izquierdo de una fila sigue insertando la fila antes de ella.)
+   */
+  @Override public void insertColumn(int columnNumber) { insertRow(rows().size()); }
 
   @Override public void deleteRow(int rowNumber) {
     List<SNode> rs = rows();

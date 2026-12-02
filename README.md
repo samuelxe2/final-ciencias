@@ -36,7 +36,7 @@ Notación del editor:
 - **Secciones:** estados, roles, controladores, variables, actividades y verificaciones.
 - **Tablas** (`jetbrains.mps.lang.editor.table`): la matriz *controlador × rol* y la tabla de transiciones (nombre | origen | destino | actividad | guarda).
 - **Agregar elementos:** se escriben por su alias, con completado: `inicial`, `estado`, `final`, `rol humano`, `rol sistema`, `manual`, `automatica`, `==`, `<`, `and`, `or`, `not`, `entero`, `booleano`, `texto`, `verificar sound`…
-- **Tabla de transiciones:** Enter inserta una fila nueva.
+- **Tabla de transiciones:** Enter dentro de cualquier celda con contenido agrega una transición al final (T7, T8…). Enter en el borde izquierdo de una fila la inserta antes de esa fila. En una celda vacía (por ejemplo, una guarda que falta), Enter crea ese elemento.
 
 ## Uso sin IDE (línea de comandos)
 
